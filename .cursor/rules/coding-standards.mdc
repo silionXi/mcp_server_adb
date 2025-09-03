@@ -1,0 +1,141 @@
+# 编码标准规范
+
+## Python 编码规范
+
+### 基本规则
+- 使用 4 个空格缩进，不使用 Tab
+- 行长度限制在 88 字符以内
+- 使用 UTF-8 编码
+- 文件末尾保留一个空行
+
+### 命名规范
+```python
+# 变量和函数：小写字母和下划线
+device_id = "12345"
+def connect_device():
+    pass
+
+# 类名：PascalCase
+class DeviceManager:
+    pass
+
+# 常量：大写字母和下划线
+MAX_RETRY_COUNT = 3
+DEFAULT_TIMEOUT = 30
+
+# 私有变量：下划线前缀
+_private_variable = "internal"
+```
+
+### 导入规范
+```python
+# 标准库导入
+import os
+import sys
+from typing import List, Dict, Optional
+
+# 第三方库导入
+import requests
+from pydantic import BaseModel
+
+# 本地模块导入
+from .core.device import Device
+from ..utils.logger import setup_logger
+```
+
+### 文档字符串
+```python
+def take_screenshot(device_id: str, save_path: str) -> bool:
+    """
+    截取设备屏幕截图
+    
+    Args:
+        device_id: 设备ID
+        save_path: 保存路径
+        
+    Returns:
+        bool: 截图是否成功
+        
+    Raises:
+        DeviceNotFoundError: 设备未找到
+        ScreenshotError: 截图失败
+    """
+    pass
+```
+
+## JavaScript/TypeScript 编码规范
+
+### 基本规则
+- 使用 2 个空格缩进
+- 使用分号结尾
+- 使用单引号字符串
+- 使用 const 和 let，避免 var
+
+### 命名规范
+```typescript
+// 变量和函数：camelCase
+const deviceId = '12345';
+function connectDevice(): void {
+    // ...
+}
+
+// 类名：PascalCase
+class DeviceManager {
+    // ...
+}
+
+// 常量：UPPER_SNAKE_CASE
+const MAX_RETRY_COUNT = 3;
+const DEFAULT_TIMEOUT = 30;
+
+// 私有成员：下划线前缀
+private _privateVariable: string = 'internal';
+```
+
+### 类型注解
+```typescript
+interface DeviceInfo {
+    id: string;
+    name: string;
+    status: 'online' | 'offline';
+    batteryLevel?: number;
+}
+
+function getDeviceInfo(deviceId: string): Promise<DeviceInfo> {
+    // ...
+}
+```
+
+## 通用规范
+
+### 错误处理
+- 使用具体的异常类型
+- 提供有意义的错误信息
+- 记录错误日志
+- 优雅降级处理
+
+### 日志记录
+```python
+import logging
+
+logger = logging.getLogger(__name__)
+
+def some_function():
+    logger.info("开始执行操作")
+    try:
+        # 操作代码
+        logger.debug("操作成功")
+    except Exception as e:
+        logger.error(f"操作失败: {e}")
+        raise
+```
+
+### 测试规范
+- 每个函数都要有对应的测试
+- 测试覆盖率不低于 80%
+- 使用描述性的测试名称
+- 测试数据要独立和可重复
+description:
+globs:
+alwaysApply: true
+---

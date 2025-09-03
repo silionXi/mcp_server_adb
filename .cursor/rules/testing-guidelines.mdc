@@ -1,0 +1,354 @@
+# 测试编写指南
+
+## 测试结构规范
+
+### 测试文件组织
+```
+tests/
+├── unit/                    # 单元测试
+│   ├── test_device_manager.py
+│   ├── test_adb_executor.py
+│   └── test_screen_capture.py
+├── integration/             # 集成测试
+│   ├── test_device_connection.py
+│   └── test_file_transfer.py
+├── fixtures/                # 测试数据
+│   ├── device_data.json
+│   └── mock_responses.py
+└── conftest.py              # pytest 配置
+```
+
+### 测试类命名
+```python
+# 测试类以 Test 开头，对应被测试的类
+class TestDeviceManager:
+    """测试设备管理器"""
+    pass
+
+class TestADBCommandExecutor:
+    """测试 ADB 命令执行器"""
+    pass
+
+class TestScreenCapture:
+    """测试屏幕截图功能"""
+    pass
+```
+
+### 测试方法命名
+```python
+class TestDeviceManager:
+    def test_get_connected_devices_success(self):
+        """测试成功获取已连接设备"""
+        pass
+    
+    def test_get_connected_devices_no_devices(self):
+        """测试没有设备连接的情况"""
+        pass
+    
+    def test_get_device_details_invalid_id(self):
+        """测试无效设备ID的情况"""
+        pass
+```
+
+## 测试编写模式
+
+### 基本测试结构
+```python
+import unittest
+from unittest.mock import patch, MagicMock
+from src.core.device_manager import DeviceManager
+
+class TestDeviceManager(unittest.TestCase):
+    """设备管理器测试"""
+    
+    def setUp(self):
+        """测试前准备"""
+        self.device_manager = DeviceManager()
+        self.test_device_id = "test_device_123"
+    
+    def tearDown(self):
+        """测试后清理"""
+        # 清理测试数据
+        pass
+    
+    def test_get_connected_devices_success(self):
+        """测试成功获取已连接设备"""
+        # Arrange - 准备测试数据
+        mock_devices_output = """
+List of devices attached
+test_device_123    device
+test_device_456    device
+"""
+        
+        # Act - 执行被测试的方法
+        with patch.object(self.device_manager.executor, 'execute_command') as mock_execute:
+            mock_execute.return_value = {
+                'success': True,
+                'stdout': mock_devices_output,
+                'stderr': '',
+                'return_code': 0
+            }
+            
+            result = self.device_manager.get_connected_devices()
+        
+        # Assert - 验证结果
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0].device_id, "test_device_123")
+        self.assertEqual(result[1].device_id, "test_device_456")
+        mock_execute.assert_called_once_with('devices -l')
+    
+    def test_get_connected_devices_command_failure(self):
+        """测试命令执行失败的情况"""
+        # Arrange
+        with patch.object(self.device_manager.executor, 'execute_command') as mock_execute:
+            mock_execute.return_value = {
+                'success': False,
+                'error': 'Connection failed'
+            }
+            
+            # Act
+            result = self.device_manager.get_connected_devices()
+            
+            # Assert
+            self.assertEqual(result, [])
+```
+
+### Mock 使用规范
+```python
+class TestADBCommandExecutor(unittest.TestCase):
+    """ADB 命令执行器测试"""
+    
+    @patch('subprocess.run')
+    def test_execute_command_success(self, mock_subprocess_run):
+        """测试命令执行成功"""
+        # 设置 mock 返回值
+        mock_result = MagicMock()
+        mock_result.stdout = "success output"
+        mock_result.stderr = ""
+        mock_result.returncode = 0
+        mock_subprocess_run.return_value = mock_result
+        
+        executor = ADBCommandExecutor()
+        result = executor.execute_command("devices")
+        
+        # 验证结果
+        self.assertTrue(result['success'])
+        self.assertEqual(result['stdout'], "success output")
+        
+        # 验证调用
+        mock_subprocess_run.assert_called_once()
+    
+    @patch('subprocess.run')
+    def test_execute_command_timeout(self, mock_subprocess_run):
+        """测试命令执行超时"""
+        mock_subprocess_run.side_effect = subprocess.TimeoutExpired(
+            cmd=['adb', 'devices'], timeout=30
+        )
+        
+        executor = ADBCommandExecutor()
+        result = executor.execute_command("devices")
+        
+        self.assertFalse(result['success'])
+        self.assertEqual(result['error'], 'timeout')
+```
+
+## 测试数据管理
+
+### 测试夹具 (Fixtures)
+```python
+# tests/fixtures/device_data.py
+TEST_DEVICES_DATA = [
+    {
+        "device_id": "test_device_123",
+        "device_name": "Test Device 1",
+        "status": "online",
+        "battery_level": 85
+    },
+    {
+        "device_id": "test_device_456",
+        "device_name": "Test Device 2",
+        "status": "online",
+        "battery_level": 60
+    }
+]
+
+MOCK_ADB_DEVICES_OUTPUT = """
+List of devices attached
+test_device_123    device usb:1-1 product:TestDevice1 model:Test_Device_1 device:test_device_1
+test_device_456    device usb:1-2 product:TestDevice2 model:Test_Device_2 device:test_device_2
+"""
+```
+
+### 参数化测试
+```python
+import pytest
+
+class TestScreenCapture:
+    """屏幕截图测试"""
+    
+    @pytest.mark.parametrize("device_id,expected_success", [
+        ("valid_device_1", True),
+        ("valid_device_2", True),
+        ("invalid_device", False),
+        ("", False),
+    ])
+    def test_take_screenshot_with_different_devices(self, device_id, expected_success):
+        """测试不同设备ID的截图功能"""
+        capture = ScreenCapture(device_id)
+        
+        with patch.object(capture.executor, 'execute_command') as mock_execute:
+            mock_execute.return_value = {
+                'success': expected_success,
+                'stdout': '',
+                'stderr': '',
+                'return_code': 0 if expected_success else 1
+            }
+            
+            result = capture.take_screenshot("/tmp/test")
+            self.assertEqual(result, expected_success)
+```
+
+## 集成测试
+
+### 真实设备测试
+```python
+class TestDeviceIntegration(unittest.TestCase):
+    """设备集成测试"""
+    
+    @classmethod
+    def setUpClass(cls):
+        """测试类初始化"""
+        cls.device_manager = DeviceManager()
+        # 确保有真实设备连接
+        devices = cls.device_manager.get_connected_devices()
+        if not devices:
+            raise unittest.SkipTest("没有连接的设备，跳过集成测试")
+        cls.test_device = devices[0]
+    
+    def test_real_device_screenshot(self):
+        """测试真实设备截图"""
+        capture = ScreenCapture(self.test_device.device_id)
+        result = capture.take_screenshot("/tmp/integration_test")
+        
+        # 验证文件是否创建
+        self.assertTrue(result)
+        self.assertTrue(os.path.exists("/tmp/integration_test"))
+    
+    def test_real_device_tap(self):
+        """测试真实设备点击"""
+        controller = TouchController(self.test_device.device_id)
+        result = controller.tap(100, 100)
+        self.assertTrue(result)
+```
+
+## 性能测试
+
+### 基准测试
+```python
+import time
+import statistics
+
+class TestPerformance(unittest.TestCase):
+    """性能测试"""
+    
+    def test_command_execution_performance(self):
+        """测试命令执行性能"""
+        executor = ADBCommandExecutor()
+        execution_times = []
+        
+        for _ in range(10):
+            start_time = time.time()
+            
+            with patch.object(executor, 'execute_command') as mock_execute:
+                mock_execute.return_value = {'success': True, 'stdout': 'test'}
+                executor.execute_command("devices")
+            
+            execution_time = time.time() - start_time
+            execution_times.append(execution_time)
+        
+        # 验证平均执行时间小于 100ms
+        avg_time = statistics.mean(execution_times)
+        self.assertLess(avg_time, 0.1)
+        
+        # 验证最大执行时间小于 200ms
+        max_time = max(execution_times)
+        self.assertLess(max_time, 0.2)
+```
+
+## 测试覆盖率
+
+### 覆盖率配置
+```python
+# .coveragerc
+[run]
+source = src
+omit = 
+    */tests/*
+    */__pycache__/*
+    */venv/*
+    setup.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    class .*\bProtocol\):
+    @(abc\.)?abstractmethod
+```
+
+### 覆盖率目标
+- 单元测试覆盖率：≥ 90%
+- 集成测试覆盖率：≥ 80%
+- 总体覆盖率：≥ 85%
+
+## 测试运行
+
+### 运行命令
+```bash
+# 运行所有测试
+python -m pytest tests/
+
+# 运行特定测试文件
+python -m pytest tests/unit/test_device_manager.py
+
+# 运行特定测试方法
+python -m pytest tests/unit/test_device_manager.py::TestDeviceManager::test_get_connected_devices_success
+
+# 生成覆盖率报告
+python -m pytest --cov=src --cov-report=html tests/
+
+# 运行性能测试
+python -m pytest tests/test_performance.py -v
+```
+
+### 持续集成
+```yaml
+# .github/workflows/test.yml
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+      - name: Run tests
+        run: |
+          python -m pytest tests/ --cov=src --cov-report=xml
+      - name: Upload coverage
+        uses: codecov/codecov-action@v1
+```
+description:
+globs:
+alwaysApply: true
+---

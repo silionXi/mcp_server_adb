@@ -1,0 +1,42 @@
+# MCP Server ADB 项目结构指南
+
+## 核心文件结构
+
+项目的主要入口点和配置文件：
+
+- [README.md](mdc:README.md) - 项目主要文档和更新日志
+- [.cursorignore](mdc:.cursorignore) - Cursor 编辑器忽略文件配置
+- [.cursor/rules/rules.mdc](mdc:.cursor/rules/rules.mdc) - 项目维护规则
+
+## 目录组织规范
+
+```
+mcp_server_adb/
+├── src/                    # 源代码目录
+│   ├── core/              # 核心功能模块
+│   ├── utils/             # 工具函数
+│   ├── handlers/          # 请求处理器
+│   └── types/             # 类型定义
+├── tests/                 # 测试文件
+├── docs/                  # 文档目录
+├── config/                # 配置文件
+└── scripts/               # 脚本文件
+```
+
+## 文件命名规范
+
+- 使用小写字母和下划线：`adb_handler.py`
+- 类文件使用 PascalCase：`DeviceManager.py`
+- 配置文件使用小写：`config.json`
+- 测试文件以 `test_` 开头：`test_adb_connection.py`
+
+## 代码组织原则
+
+1. **模块化设计**：每个功能模块独立
+2. **清晰分层**：core、utils、handlers 分层明确
+3. **类型安全**：使用类型注解和类型定义
+4. **文档完整**：每个模块都有详细文档
+description:
+globs:
+alwaysApply: true
+---
