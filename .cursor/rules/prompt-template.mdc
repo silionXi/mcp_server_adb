@@ -339,5 +339,5 @@
 记住：好的提示词是迭代优化的结果，根据实际使用效果不断调整和改进模版。
 description:
 globs:
-alwaysApply: true
+alwaysApply: false
 ---
