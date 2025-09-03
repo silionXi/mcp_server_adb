@@ -1,0 +1,70 @@
+# Cursor 忽略文件配置
+# 类似于 .gitignore，用于告诉 Cursor 编辑器忽略特定文件和目录
+
+# 依赖目录
+node_modules/
+vendor/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 构建输出目录
+dist/
+build/
+out/
+target/
+*.egg-info/
+
+# 日志文件
+*.log
+logs/
+log/
+
+# 临时文件
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE 配置文件
+.vscode/
+.idea/
+*.sublime-*
+.atom/
+
+# 环境变量文件
+.env
+.env.local
+.env.production
+.env.development
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# 缓存目录
+.cache/
+cache/
+.npm/
+.yarn/
+
+# 测试覆盖率报告
+coverage/
+.nyc_output/
+
+# 其他常见忽略文件
+*.bak
+*.backup
+*.orig
