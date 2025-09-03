@@ -34,10 +34,8 @@
 4. 更新README.md文件
 5. 确保记录准确完整
 
-globs:
-alwaysApply: true
 ---
 description:
 globs:
-alwaysApply: true
+alwaysApply: false
 ---

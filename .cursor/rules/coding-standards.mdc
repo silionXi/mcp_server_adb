@@ -63,49 +63,6 @@ def take_screenshot(device_id: str, save_path: str) -> bool:
     pass
 ```
 
-## JavaScript/TypeScript 编码规范
-
-### 基本规则
-- 使用 2 个空格缩进
-- 使用分号结尾
-- 使用单引号字符串
-- 使用 const 和 let，避免 var
-
-### 命名规范
-```typescript
-// 变量和函数：camelCase
-const deviceId = '12345';
-function connectDevice(): void {
-    // ...
-}
-
-// 类名：PascalCase
-class DeviceManager {
-    // ...
-}
-
-// 常量：UPPER_SNAKE_CASE
-const MAX_RETRY_COUNT = 3;
-const DEFAULT_TIMEOUT = 30;
-
-// 私有成员：下划线前缀
-private _privateVariable: string = 'internal';
-```
-
-### 类型注解
-```typescript
-interface DeviceInfo {
-    id: string;
-    name: string;
-    status: 'online' | 'offline';
-    batteryLevel?: number;
-}
-
-function getDeviceInfo(deviceId: string): Promise<DeviceInfo> {
-    // ...
-}
-```
-
 ## 通用规范
 
 ### 错误处理
