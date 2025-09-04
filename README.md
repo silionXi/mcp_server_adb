@@ -19,11 +19,48 @@
 mcp_server_adb/
 ├── .cursor/              # Cursor 编辑器配置
 │   └── rules/           # 项目规则配置
+├── src/                  # 源代码目录
+│   ├── __init__.py      # 包初始化文件
+│   ├── config/          # 配置管理模块
+│   │   ├── __init__.py
+│   │   └── settings.py  # 基础配置管理
+│   ├── adb/             # ADB操作模块
+│   │   ├── __init__.py
+│   │   └── client.py    # ADB客户端核心
+│   ├── handlers/        # 请求处理模块
+│   │   ├── __init__.py
+│   │   └── device_handlers.py  # 设备请求处理器
+│   └── server.py        # MCP服务器主入口
+├── main.py              # 项目启动脚本
+├── requirements.txt     # 项目依赖包
 ├── .cursorignore        # Cursor 忽略文件配置
 └── README.md           # 项目说明文档
 ```
 
 ## 更新日志
+
+### [2024-12-19] - 核心基础组件实现
+- **新增功能**: 实现ADB MCP服务器核心基础组件
+- **新增文件**: 
+  - `requirements.txt` - 项目依赖包配置
+  - `src/config/settings.py` - 基础配置管理
+  - `src/adb/client.py` - ADB客户端核心类
+  - `src/handlers/device_handlers.py` - 设备请求处理器
+  - `src/server.py` - MCP服务器主入口
+  - `main.py` - 项目启动脚本
+- **技术改进**: 
+  - 实现ADB命令执行封装
+  - 实现设备列表查看功能
+  - 实现设备信息获取功能
+  - 实现设备状态检查功能
+  - 建立MCP协议通信框架
+- **功能特性**: 
+  - 支持列出连接的Android设备
+  - 支持获取设备详细信息
+  - 支持检查设备连接状态
+  - 自动检测ADB路径配置
+  - 基础错误处理和超时机制
+- **备注**: 核心基础组件实现完成，可以进行设备查看功能测试
 
 ### [2024-12-19] - 项目初始化
 - **新增功能**: 创建项目基础结构
@@ -79,7 +116,30 @@ mcp_server_adb/
 
 ## 使用说明
 
-待补充...
+### 环境要求
+- Python 3.8+
+- ADB工具已安装并配置到PATH环境变量
+- Android设备已连接并启用USB调试
+
+### 安装依赖
+```bash
+pip install -r requirements.txt
+```
+
+### 启动服务器
+```bash
+python main.py
+```
+
+### 可用功能
+1. **list_devices** - 列出连接的Android设备
+2. **get_device_info** - 获取指定设备的详细信息
+3. **check_device_status** - 检查设备连接状态
+
+### 配置说明
+- 支持通过环境变量`ADB_PATH`指定ADB路径
+- 默认命令超时时间：30秒
+- 默认设备连接超时时间：10秒
 
 ## 贡献指南
 
