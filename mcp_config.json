@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "adb-mcp-server": {
+      "command": "python",
+      "args": ["/mnt/hgfs/11WorkSpace/mcp_server_adb/src/server.py"],
+      "env": {
+        "PYTHONPATH": "/mnt/hgfs/11WorkSpace/mcp_server_adb/src"
+      }
+    }
+  }
+}

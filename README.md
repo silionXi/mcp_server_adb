@@ -39,6 +39,28 @@ mcp_server_adb/
 
 ## 更新日志
 
+### [2024-12-19] - MCP服务器功能测试完成
+- **新增功能**: 完成MCP服务器功能测试和验证
+- **新增文件**: 
+  - `test_mcp_tools.py` - MCP工具功能直接测试脚本
+  - `test_mcp_client.py` - MCP客户端测试脚本
+  - `mcp_config.json` - MCP服务器配置文件
+- **技术改进**: 
+  - 修复MCP服务器导入问题
+  - 简化MCP服务器实现
+  - 实现完整的MCP工具注册和调用机制
+  - 建立MCP协议通信测试框架
+- **测试结果**: 
+  - ✅ list_devices 功能正常 - 成功获取设备列表
+  - ✅ get_device_info 功能正常 - 成功获取设备详细信息
+  - ✅ check_device_status 功能正常 - 成功检查设备状态
+  - ✅ 所有MCP工具功能验证通过
+- **功能验证**: 
+  - 设备列表获取：找到1个设备 (172.21.76.174:5555)
+  - 设备信息获取：制造商OnePlus，型号KB2000，Android 11
+  - 设备状态检查：设备在线状态正常
+- **备注**: MCP服务器核心功能测试完成，可以集成到Cursor等MCP客户端使用
+
 ### [2024-12-19] - 核心基础组件实现
 - **新增功能**: 实现ADB MCP服务器核心基础组件
 - **新增文件**: 
@@ -136,10 +158,15 @@ python main.py
 2. **get_device_info** - 获取指定设备的详细信息
 3. **check_device_status** - 检查设备连接状态
 
-### 配置说明
-- 支持通过环境变量`ADB_PATH`指定ADB路径
-- 默认命令超时时间：30秒
-- 默认设备连接超时时间：10秒
+### 在Cursor中使用
+
+1. 将 `mcp_config.json` 的内容添加到Cursor的MCP配置中
+2. 确保虚拟环境已激活：`source /home/lsl/10Dev/20Python/30Venv/.mcp_server_adb/bin/activate`
+3. 在Cursor中重启MCP服务
+4. 现在可以在Cursor中使用以下ADB功能：
+   - `list_devices` - 列出连接的Android设备
+   - `get_device_info` - 获取设备详细信息
+   - `check_device_status` - 检查设备连接状态
 
 ## 贡献指南
 

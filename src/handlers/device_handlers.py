@@ -1,6 +1,6 @@
 from typing import List, Dict, Any
-from mcp import Server
-from mcp.server.models import TextContent
+from mcp.server import Server
+from mcp.types import TextContent
 from adb.client import ADBClient, Device
 
 
