@@ -2,7 +2,7 @@ import asyncio
 import sys
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
-from mcp.types import TextContent
+from mcp.types import TextContent, Tool
 from adb.client import ADBClient
 
 
@@ -15,19 +15,19 @@ adb_client = ADBClient()
 async def list_tools():
     """列出可用的工具"""
     return [
-        {
-            "name": "list_devices",
-            "description": "列出连接的Android设备",
-            "inputSchema": {
+        Tool(
+            name="list_devices",
+            description="列出连接的Android设备",
+            inputSchema={
                 "type": "object",
                 "properties": {},
                 "required": []
             }
-        },
-        {
-            "name": "get_device_info",
-            "description": "获取指定设备的详细信息",
-            "inputSchema": {
+        ),
+        Tool(
+            name="get_device_info",
+            description="获取指定设备的详细信息",
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "device_id": {
@@ -37,11 +37,11 @@ async def list_tools():
                 },
                 "required": ["device_id"]
             }
-        },
-        {
-            "name": "check_device_status",
-            "description": "检查设备连接状态",
-            "inputSchema": {
+        ),
+        Tool(
+            name="check_device_status",
+            description="检查设备连接状态",
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "device_id": {
@@ -51,7 +51,7 @@ async def list_tools():
                 },
                 "required": ["device_id"]
             }
-        }
+        )
     ]
 
 
