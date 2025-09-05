@@ -39,6 +39,28 @@ mcp_server_adb/
 
 ## 更新日志
 
+### [2024-12-19] - Cursor MCP配置完成
+- **新增功能**: 完成Cursor中MCP服务器配置
+- **新增文件**: 
+  - `verify_cursor_config.py` - Cursor配置验证脚本
+- **技术改进**: 
+  - 更新Cursor MCP配置文件 (`/home/lsl/.cursor/mcp.json`)
+  - 配置adb-mcp-server服务
+  - 设置正确的Python路径和环境变量
+  - 建立配置验证机制
+- **配置详情**: 
+  - 服务名称: `adb-mcp-server`
+  - Python解释器: `/home/lsl/10Dev/20Python/30Venv/.mcp_server_adb/bin/python`
+  - 服务器脚本: `/mnt/hgfs/11WorkSpace/mcp_server_adb/src/server.py`
+  - 工作目录: `/mnt/hgfs/11WorkSpace/mcp_server_adb`
+  - 环境变量: `PYTHONPATH=/mnt/hgfs/11WorkSpace/mcp_server_adb/src`
+- **验证结果**: 
+  - ✅ MCP配置文件存在且正确
+  - ✅ Python解释器路径有效
+  - ✅ 服务器脚本存在
+  - ✅ 虚拟环境和项目目录正常
+- **备注**: Cursor MCP配置完成，可以重启MCP服务并开始使用ADB功能
+
 ### [2024-12-19] - MCP服务器功能测试完成
 - **新增功能**: 完成MCP服务器功能测试和验证
 - **新增文件**: 
@@ -160,13 +182,33 @@ python main.py
 
 ### 在Cursor中使用
 
-1. 将 `mcp_config.json` 的内容添加到Cursor的MCP配置中
-2. 确保虚拟环境已激活：`source /home/lsl/10Dev/20Python/30Venv/.mcp_server_adb/bin/activate`
-3. 在Cursor中重启MCP服务
-4. 现在可以在Cursor中使用以下ADB功能：
+1. **配置已完成** - MCP服务器已配置到Cursor中
+2. **重启MCP服务** - 在Cursor中重启MCP服务以加载新配置
+3. **测试ADB功能** - 现在可以在Cursor中使用以下ADB功能：
    - `list_devices` - 列出连接的Android设备
    - `get_device_info` - 获取设备详细信息
    - `check_device_status` - 检查设备连接状态
+
+### 配置验证
+
+运行配置验证脚本：
+```bash
+python verify_cursor_config.py
+```
+
+### 手动测试
+
+如果需要在Cursor外测试，可以运行：
+```bash
+# 激活虚拟环境
+source /home/lsl/10Dev/20Python/30Venv/.mcp_server_adb/bin/activate
+
+# 测试MCP工具功能
+python test_mcp_tools.py
+
+# 测试基础ADB功能
+python test_basic.py
+```
 
 ## 贡献指南
 
