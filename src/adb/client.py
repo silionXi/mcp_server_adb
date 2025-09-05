@@ -2,7 +2,7 @@ import subprocess
 import re
 from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass
-from ..config.settings import settings
+from config.settings import settings
 
 
 @dataclass

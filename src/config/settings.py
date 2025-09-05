@@ -44,7 +44,7 @@ class Settings:
                                   capture_output=True, 
                                   timeout=5)
             return result.returncode == 0
-        except:
+        except Exception:
             return False
     
     def get_adb_path(self) -> str:
@@ -60,5 +60,5 @@ class Settings:
         return self.device_timeout
 
 
-# 全局配置实例
+# 全局配置实例pyt
 settings = Settings()

@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 from mcp import Server
 from mcp.server.models import TextContent
-from ..adb.client import ADBClient, Device
+from adb.client import ADBClient, Device
 
 
 class DeviceHandlers:

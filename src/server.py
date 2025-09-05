@@ -1,6 +1,6 @@
 import asyncio
 from mcp import Server
-from .handlers.device_handlers import DeviceHandlers
+from handlers.device_handlers import DeviceHandlers
 
 
 class ADBMCPServer:
